@@ -28,7 +28,7 @@ fn main() -> ExitCode {
 }
 
 fn run() -> ReportResult<()> {
-    let usage = "usage: cargo aoc-report <N|dayN|baseline> [--runs <positive integer>]";
+    let usage = "usage: cargo aoc-report <N|dayN|baseline> [--runs <positive integer>] (N may be negative)";
     let mut args = env::args_os().skip(1);
     let target_arg = args.next();
     let target_arg = target_arg.as_deref().and_then(OsStr::to_str).ok_or(usage)?;
@@ -50,7 +50,8 @@ fn run() -> ReportResult<()> {
         target_arg.to_owned()
     } else {
         let day = target_arg.strip_prefix("day").unwrap_or(target_arg);
-        if day.is_empty() || !day.bytes().all(|byte| byte.is_ascii_digit()) {
+        let digits = day.strip_prefix('-').unwrap_or(day);
+        if digits.is_empty() || !digits.bytes().all(|byte| byte.is_ascii_digit()) {
             return Err(usage.into());
         }
         format!("day{day}")

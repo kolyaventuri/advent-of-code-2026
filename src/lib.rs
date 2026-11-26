@@ -2,7 +2,7 @@ use std::env;
 use std::fs;
 use std::path::PathBuf;
 
-pub fn read_input(day: u32) -> String {
+pub fn read_input(day: i32) -> String {
     let mut args = env::args_os().skip(1);
     let filename = if args.any(|arg| arg == "--test") {
         args.next()
