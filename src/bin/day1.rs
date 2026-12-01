@@ -12,7 +12,7 @@ fn run() -> Result<(), Box<dyn Error>> {
 
 fn solve(input: &str) -> Result<(i64, i64), Box<dyn Error>> {
     let mut part1 = 1;
-    let part2 = 0;
+    let mut part2 = 1;
 
     let mut counts = HashMap::new();
 
@@ -23,11 +23,14 @@ fn solve(input: &str) -> Result<(i64, i64), Box<dyn Error>> {
     }
 
     let mut entries: Vec<_> = counts.iter().collect();
-    entries.select_nth_unstable_by(3, |a, b| b.1.cmp(a.1));
-    entries.truncate(3);
+    entries.sort_by(|a, b| a.1.cmp(b.1));
 
-    for (val, _) in entries {
-        part1 *= val;
+    let size = counts.len();
+    for i in 0..3 {
+        let (high, _) = entries[size - i - 1];
+        let (low, _) = entries[i];
+        part1 *= high;
+        part2 *= low;
     }
 
     return Ok((part1, part2));
