@@ -11,20 +11,20 @@ fn run() -> Result<(), Box<dyn Error>> {
 }
 
 const INSTRUCTIONS: &str = "roygbv";
-// const INST_BYTES: &[u8] = INSTRUCTIONS.as_bytes();
 
-fn part1(input: &str) -> Result<i64, Box<dyn Error>> {
+fn part1(input: &str) -> Result<(i64, [i16; 6]), Box<dyn Error>> {
     let mut result = 0;
+    let mut counts: [i16; 6] = [0; 6];
 
     let mut current: i8 = 0;
     for char in input.chars() {
         if char == '\n' { break; }
 
         let i = INSTRUCTIONS.find(char).ok_or("Invalid instruction")? as i8;
+        counts[i as usize] += 1;
+
         let mut step = i - current;
-        if step == 0 {
-            step = 6;
-        } else if step < 0 {
+        if step < 1 {
             step += 6;
         }
 
@@ -35,18 +35,49 @@ fn part1(input: &str) -> Result<i64, Box<dyn Error>> {
         if current > 5 {
             current -= 6;
         }
+    }
 
-        // println!("At {current}[{}] move {} to [{}]", INST_BYTES[last as usize] as char, step, INST_BYTES[current as usize] as char);
+    return Ok((result, counts));
+}
+
+fn part2(mut counts: [i16; 6], size: usize) -> Result<i64, Box<dyn Error>> {
+    let mut result = 0;
+
+    let mut current: i8 = 0;
+    for _ in 0..size {
+        let mut cursor = current;
+        let mut map_val = counts[cursor as usize];
+        let mut checks = 0;
+
+        // Currently checked instruction has no entries remaining
+        // loop through the options until we find the next largest step
+        while map_val < 1 {
+            // Don't loop back around
+            checks += 1;
+            if checks > 5 { break; }
+
+            cursor -= 1;
+            if cursor < 0 { cursor += 6; }
+            map_val = counts[cursor as usize];
+        }
+
+        let mut step = cursor - current;
+        if step < 1 { step += 6; }
+
+        current = cursor;
+
+        counts[cursor as usize] -= 1;
+        result += step as i64;
     }
 
     return Ok(result);
 }
 
 fn solve(input: &str) -> Result<(i64, i64), Box<dyn Error>> {
-    let part2 = 0;
-    let part1_result = part1(input)?;
+    let (part1_result, read_map) = part1(input)?;
+    let part2_result = part2(read_map, input.len() - 1)?;
 
-    return Ok((part1_result, part2));
+    return Ok((part1_result, part2_result));
 }
 
 fn main() -> ExitCode {
