@@ -13,9 +13,8 @@ fn run() -> Result<(), Box<dyn Error>> {
 const INSTRUCTIONS: &str = "roygbv";
 // const INST_BYTES: &[u8] = INSTRUCTIONS.as_bytes();
 
-fn solve(input: &str) -> Result<(i64, i64), Box<dyn Error>> {
-    let mut part1 = 0;
-    let part2 = 0;
+fn part1(input: &str) -> Result<i64, Box<dyn Error>> {
+    let mut result = 0;
 
     let mut current: i8 = 0;
     for char in input.chars() {
@@ -31,7 +30,7 @@ fn solve(input: &str) -> Result<(i64, i64), Box<dyn Error>> {
 
         // let last = current;
         current += step;
-        part1 += step as i64;
+        result += step as i64;
 
         if current > 5 {
             current -= 6;
@@ -40,7 +39,14 @@ fn solve(input: &str) -> Result<(i64, i64), Box<dyn Error>> {
         // println!("At {current}[{}] move {} to [{}]", INST_BYTES[last as usize] as char, step, INST_BYTES[current as usize] as char);
     }
 
-    return Ok((part1, part2));
+    return Ok(result);
+}
+
+fn solve(input: &str) -> Result<(i64, i64), Box<dyn Error>> {
+    let part2 = 0;
+    let part1_result = part1(input)?;
+
+    return Ok((part1_result, part2));
 }
 
 fn main() -> ExitCode {
