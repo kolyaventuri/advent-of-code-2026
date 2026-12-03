@@ -1,4 +1,4 @@
-use std::{error::Error, process::ExitCode, collections::HashMap};
+use std::{error::Error, process::ExitCode};
 use aoc26::read_input;
 
 fn run() -> Result<(), Box<dyn Error>> {
@@ -12,9 +12,9 @@ fn run() -> Result<(), Box<dyn Error>> {
 
 fn solve(input: &str) -> Result<(i64, i64), Box<dyn Error>> {
     let mut part1 = 0;
-    let part2 = 0;
+    let mut part2 = 0;
 
-    let _checked: HashMap<&str, bool> = HashMap::new();
+    let mut points: Vec<(i16, i16)> = Vec::new();
 
     let grid: Vec<Vec<char>> = input
         .lines()
@@ -26,8 +26,10 @@ fn solve(input: &str) -> Result<(i64, i64), Box<dyn Error>> {
 
         for (col, &ch) in chars.enumerate() {
             if ch != '#' { continue; }
+            points.push((row as i16, col as i16));
             let remain = grid[row].len() - col;
 
+            // Standard rotation
             for i in 1..remain {
                 // Matched top right corner
                 if grid[row][i + col] == '#' {
@@ -44,6 +46,34 @@ fn solve(input: &str) -> Result<(i64, i64), Box<dyn Error>> {
             }
         }
     }
+
+    for (y1, x1) in points.iter() {
+        for (y2, x2) in points.iter() {
+            if y1 == y2 && x1 == x2 { continue; }
+
+            let dy = y2 - y1;
+            let dx = x2 - x1;
+
+            let bl_y = y1 + dx;
+            let bl_x = x1 - dy;
+            if bl_y < 0 || bl_x < 0 { continue; }
+            if (bl_y as usize) > grid.len() - 1 { continue; }
+            if bl_x as usize > grid[bl_y as usize].len() - 1 { continue; }
+
+            let br_y = y2 + dx;
+            let br_x = x2 - dy;
+            if br_y < 0 || br_x < 0 { continue; }
+            if br_y as usize > grid.len() -1 { continue; }
+            if br_x as usize > grid[bl_y as usize].len() - 1 { continue; }
+
+            let bl = grid[bl_y as usize][bl_x as usize];
+            let br = grid[br_y as usize][br_x as usize];
+
+            if bl == '#' && br == '#' { part2 += 1; }
+        }
+    }
+
+    part2 /= 4;
 
     return Ok((part1, part2));
 
