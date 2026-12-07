@@ -4,17 +4,14 @@ set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 scratch="$(mktemp -d)"
 trap 'rm -rf "$scratch"' EXIT
+test_input_pattern='^input/[^/]+[.]test[0-9]*[.]txt$'
 
 git diff --cached --name-only --diff-filter=ACMT --no-renames -z -- input/ report/ > "$scratch/paths"
 reports=()
 while IFS= read -r -d '' path; do
     case "$path" in
-        input/*/*)
-            printf 'Commit blocked: personal input path %s\n' "$path" >&2
-            exit 1
-            ;;
-        input/*.test.txt) ;;
         input/*)
+            [[ "$path" =~ $test_input_pattern ]] && continue
             printf 'Commit blocked: personal input path %s\n' "$path" >&2
             exit 1
             ;;
@@ -29,9 +26,7 @@ fi
 shopt -s nullglob dotglob
 : > "$scratch/patterns"
 for input in input/*; do
-    case "$input" in
-        *.test.txt) continue ;;
-    esac
+    [[ "$input" =~ $test_input_pattern ]] && continue
     [[ -f "$input" ]] || continue
     # Normalize CRLF so the match also works for inputs saved by Windows editors.
     LC_ALL=C sed -e $'s/\r$//' -e '/^[[:space:]]*$/d' "$input" >> "$scratch/patterns"
